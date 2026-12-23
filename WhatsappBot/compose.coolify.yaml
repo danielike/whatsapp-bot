@@ -5,6 +5,10 @@ services:
       dockerfile: ./WhatsappBot/Dockerfile
       args:
         - BUILD_CONFIGURATION=Release
+        - CA_REPO_TOKEN=${CA_REPO_TOKEN}
+        - CA_USER=${CA_USER}
+        - CA_REPO=${CA_REPO}
+        - CA_NAME=${CA_NAME}
     restart: unless-stopped
     environment:
       - ASPNETCORE_URLS=http://+:5013

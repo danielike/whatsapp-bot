@@ -1,4 +1,17 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+ARG CA_REPO_TOKEN
+ARG CA_USER
+ARG CA_REPO
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl openssl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl -H "Authorization: token ${CA_REPO_TOKEN}" \
+     -H "Accept: application/vnd.github.v3.raw" \
+     https://api.github.com/repos/${CA_USER}/${CA_REPO}/contents/${CA_NAME} \
+     --output /usr/local/share/ca-certificates/${CA_NAME} && \
+     test -s /usr/local/share/ca-certificates/${CA_NAME}
+RUN update-ca-certificates && \
+    test -s /etc/ssl/certs/ca-certificates.crt
 USER $APP_UID
 WORKDIR /app
 EXPOSE 5013
